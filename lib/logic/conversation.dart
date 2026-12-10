@@ -265,6 +265,9 @@ class CustomModelBrain extends ChatBrain {
     } catch (_) {
       throw ApiError('Sunucuya ulaşılamadı. Adresi, portu ve telefonla bilgisayarın aynı Wi-Fi ağında olduğunu kontrol et.');
     }
+    if (res.statusCode == 401 || res.statusCode == 403) {
+      throw ApiError('Sunucuya ulaşıldı ama API anahtarı eksik ya da hatalı (${res.statusCode}).');
+    }
     if (res.statusCode != 200) throw ApiError('Sunucu hata döndürdü: ${res.statusCode}');
     final data = jsonDecode(utf8.decode(res.bodyBytes));
     final list = (data is Map ? data['data'] ?? data['models'] : data) as List? ?? const [];
@@ -294,7 +297,7 @@ class CustomModelBrain extends ChatBrain {
                 {'role': 'assistant', 'content': tutorGreeting},
                 ..._messages,
               ],
-              'max_tokens': 400,
+              'max_tokens': 4096,
               'temperature': 0.7,
               'stream': false,
             }),
@@ -312,12 +315,21 @@ class CustomModelBrain extends ChatBrain {
         final e = jsonDecode(body)['error'];
         detail = (e is Map ? e['message'] : e)?.toString() ?? detail;
       } catch (_) {}
-      throw ApiError(res.statusCode == 404
+      throw ApiError(res.statusCode == 401 || res.statusCode == 403
+          ? 'API anahtarı eksik ya da hatalı (${res.statusCode}). Ayarlardan kontrol et.'
+          : res.statusCode == 404
           ? 'Model ya da adres bulunamadı (404). Model adını kontrol et: "$model"'
           : 'Sunucu hatası ${res.statusCode}: $detail');
     }
     final data = jsonDecode(body) as Map<String, dynamic>;
-    final text = (((data['choices'] as List?)?.firstOrNull as Map?)?['message'] as Map?)?['content']?.toString() ?? '';
+    final choice = (data['choices'] as List?)?.firstOrNull as Map?;
+    final text = (choice?['message'] as Map?)?['content']?.toString() ?? '';
+    if (splitTutorReply(text).en == '...') {
+      _messages.removeLast();
+      throw ApiError(choice?['finish_reason'] == 'length'
+          ? 'Model cevabı yazmadan önce düşünmekle uğraştı ve sınıra takıldı. Daha küçük ya da düşünmesi kapalı bir model dene.'
+          : 'Model boş cevap verdi. Tekrar dene.');
+    }
     final reply = splitTutorReply(text);
     _messages.add({'role': 'assistant', 'content': text});
     return reply;

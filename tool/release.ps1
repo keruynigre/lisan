@@ -1,4 +1,4 @@
-# Yeni sürüm yayınlar: pubspec.yaml'daki sürümle APK üretir ve GitHub Releases'a yükler.
+﻿# Yeni sürüm yayınlar: pubspec.yaml'daki sürümle APK üretir ve GitHub Releases'a yükler.
 # Telefondaki uygulama bir sonraki açılışta (veya Profil > Güncellemeleri denetle ile) bunu bulur.
 #
 # Kullanım:  .\tool\release.ps1 -Notes "Yeni üniteler eklendi"
@@ -11,7 +11,8 @@ $line = Select-String -Path pubspec.yaml -Pattern '^version:\s*(\S+)' | Select-O
 $full = $line.Matches[0].Groups[1].Value
 $ver = $full.Split('+')[0]
 $tag = "v$ver"
-if (gh release view $tag 2>$null) { throw "$tag zaten yayınlanmış. Önce pubspec.yaml'daki sürümü artır." }
+cmd /c "gh release view $tag >nul 2>&1"
+if ($LASTEXITCODE -eq 0) { throw "$tag zaten yayınlanmış. Önce pubspec.yaml'daki sürümü artır." }
 
 flutter test
 if ($LASTEXITCODE -ne 0) { throw 'Testler başarısız, yayınlanmadı.' }

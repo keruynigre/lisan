@@ -260,7 +260,11 @@ class _AiSettingsScreenState extends State<AiSettingsScreen> {
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(color: AppColors.bg, borderRadius: BorderRadius.circular(12)),
             child: const Text(
-              'Nasıl bağlanırım?\n'
+              'Unsloth Studio kullanıyorsan:\n'
+              '• Studio ayarlarından bir API anahtarı oluştur ve yukarıdaki anahtar alanına yapıştır.\n'
+              '• Adres: http://BILGISAYAR_IP:8888/v1 (Tailscale ile: http://100.x.x.x:8888/v1)\n'
+              '• Studio\'da sohbet için bir model yüklü olmalı.\n\n'
+              'Diğer sunucular:\n'
               '1) Unsloth ile eğittiğin modeli GGUF olarak kaydet (model.save_pretrained_gguf).\n'
               '2) Ollama: "ollama create lisan-tutor -f Modelfile" ile ekle; ağdan erişim için '
               'OLLAMA_HOST=0.0.0.0 ile başlat. Adres: http://BILGISAYAR_IP:11434/v1\n'
